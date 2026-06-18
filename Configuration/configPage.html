@@ -1,0 +1,73 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+      <title>Comfy Time Configuration</title>
+    </head>
+  <body>
+    <div id="ComfyTimeConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
+      <div data-role="content">
+        <div class="content-primary">
+          <form id="ComfyTimeConfigForm">
+
+            <div class="inputContainer">
+              <label class="inputLabel inputLabelUnfocused" for="TargetUserId">Target User ID:</label>
+              <input type="text" id="TargetUserId" name="TargetUserId" is="emby-input" />
+              <div class="fieldDescription">The Jellyfin User ID that the playlist should be generated for.</div>
+            </div>
+
+            <div class="inputContainer">
+              <label class="inputLabel inputLabelUnfocused" for="ComfyShowIds">Comfy Show IDs (Comma Separated):</label>
+              <input type="text" id="ComfyShowIds" name="ComfyShowIds" is="emby-input" />
+              <div class="fieldDescription">Paste the Jellyfin IDs of your chosen TV shows, separated by commas.</div>
+            </div>
+
+            <div>
+              <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                <span>Save</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <script type="text/javascript">
+        var ComfyTimeConfig = {
+        // Jellyfin's unique plugin ID (must match the GUID in Plugin.cs)
+        pluginUniqueId: 'c5a00036-7d01-433d-a619-9d10c3caf677'
+        };
+
+        // Load existing configuration when the page opens
+        document.querySelector('#ComfyTimeConfigPage').addEventListener('pageshow', function() {
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(ComfyTimeConfig.pluginUniqueId).then(function (config) {
+
+        document.querySelector('#TargetUserId').value = config.TargetUserId || '';
+        document.querySelector('#ComfyShowIds').value = config.ComfyShowIds ? config.ComfyShowIds.join(',') : '';
+
+        Dashboard.hideLoadingMsg();
+        });
+        });
+
+        // Save configuration when the form is submitted
+        document.querySelector('#ComfyTimeConfigForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        Dashboard.showLoadingMsg();
+
+        ApiClient.getPluginConfiguration(ComfyTimeConfig.pluginUniqueId).then(function (config) {
+
+        config.TargetUserId = document.querySelector('#TargetUserId').value;
+
+        // Convert the comma-separated string back into an array
+        var rawIds = document.querySelector('#ComfyShowIds').value;
+        config.ComfyShowIds = rawIds.split(',').map(id => id.trim()).filter(id => id.length > 0);
+
+        ApiClient.updatePluginConfiguration(ComfyTimeConfig.pluginUniqueId, config).then(function (result) {
+        Dashboard.processPluginConfigurationUpdateResult(result);
+        });
+        });
+        });
+      </script>
+    </div>
+  </body>
+</html>
