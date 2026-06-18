@@ -29,8 +29,7 @@ public class ComfyTime : BasePlugin<ComfyTimeConfiguration>, IHasWebPages
             new PluginPageInfo
             {
                 Name = this.Name,
-                // This must match your namespace and folder structure exactly
-                EmbeddedResourcePath = string.Format("{0}.Configuration.configPage.html", GetType().Namespace)
+                EmbeddedResourcePath = "ComfyTime.Configuration.configPage.html"
             }
         };
     }
